@@ -1,55 +1,66 @@
 import { Heart, MapPin, Star } from 'lucide-react';
-import type { Listing } from '../listing.types';
+import { Link } from 'react-router-dom';
+import { listingPath } from '@/config/routes';
+import type { Listing } from '../types';
+import { ListingImage } from './ListingImage';
+import { ListingPrice } from './ListingPrice';
 
 interface ListingCardProps {
-  place: Listing;
-  isSaved: boolean;
-  onSave: () => void;
-  onSelect: () => void;
+  listing: Listing;
+  saved: boolean;
+  onToggleSaved: () => void;
 }
 
-export function ListingCard({ place, isSaved, onSave, onSelect }: ListingCardProps) {
+export function ListingCard({ listing, saved, onToggleSaved }: ListingCardProps) {
   return (
-    <article className="group cursor-pointer" onClick={onSelect}>
-      <div className="relative aspect-[1.08] overflow-hidden rounded-2xl bg-[#e5ebe2]">
-        <img
-          src={place.image}
-          alt={place.name}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+    <article className="group relative">
+      <div className="relative aspect-[1.08] overflow-hidden rounded-2xl bg-skeleton">
+        <ListingImage
+          listing={listing}
+          width={800}
+          loading="lazy"
+          className="transition duration-500 group-hover:scale-105"
         />
-        <button
-          onClick={(event) => {
-            event.stopPropagation();
-            onSave();
-          }}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#193f32] backdrop-blur transition hover:scale-105"
-          aria-label={isSaved ? 'Remove from saved' : 'Save listing'}
-        >
-          <Heart size={17} fill={isSaved ? '#cf6a4c' : 'none'} color={isSaved ? '#cf6a4c' : 'currentColor'} />
-        </button>
-        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#193f32]">
-          {place.tag}
+        <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-wider text-brand uppercase">
+          For {listing.offer}
         </span>
       </div>
-      <div className="pt-4">
-        <div className="flex justify-between gap-3">
-          <div>
-            <h3 className="font-bold text-[#193f32]">{place.name}</h3>
-            <p className="mt-1 flex items-center gap-1 text-sm text-[#78847c]">
-              <MapPin size={13} />
-              {place.city}
-            </p>
-          </div>
-          <span className="flex items-center gap-1 text-sm font-semibold text-[#193f32]">
-            <Star size={14} fill="#cf6a4c" color="#cf6a4c" />
-            {place.rating}
-          </span>
+
+      <div className="flex justify-between gap-3 pt-4">
+        <div>
+          <h3 className="font-bold text-brand">
+            {/* The ::after overlay makes the whole card clickable while keeping one real link. */}
+            <Link to={listingPath(listing.id)} className="after:absolute after:inset-0">
+              {listing.name}
+            </Link>
+          </h3>
+          <p className="mt-1 flex items-center gap-1 text-sm text-muted">
+            <MapPin size={13} />
+            {listing.city}
+          </p>
         </div>
-        <p className="mt-3 text-sm text-[#68756d]">
-          <span className="font-semibold text-[#193f32]">${place.price}</span> night{' '}
-          <span className="mx-1">·</span> {place.guests} guests
-        </p>
+        {listing.rating && (
+          <span className="flex items-center gap-1 text-sm font-semibold text-brand">
+            <Star size={14} className="fill-accent text-accent" />
+            {listing.rating}
+          </span>
+        )}
       </div>
+
+      <p className="mt-3 text-sm text-muted">
+        <ListingPrice price={listing.price} />
+        {listing.guests && ` · ${listing.guests} ${listing.guests === 1 ? 'guest' : 'guests'}`}
+      </p>
+
+      <button
+        type="button"
+        onClick={onToggleSaved}
+        aria-pressed={saved}
+        aria-label={`Save ${listing.name}`}
+        className="absolute top-3 right-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-brand backdrop-blur transition hover:scale-105"
+      >
+        <Heart size={17} className={saved ? 'fill-accent text-accent' : ''} />
+      </button>
     </article>
   );
 }
