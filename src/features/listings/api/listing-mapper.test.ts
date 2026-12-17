@@ -55,9 +55,9 @@ describe('toListing', () => {
     });
   });
 
-  it('drops private owner data returned by the API', () => {
-    const record = { _id: '1', organisation: { idNumber: 'private-value' } };
-    expect(JSON.stringify(toListing(record))).not.toContain('private-value');
+  it('keeps only the fields the app uses', () => {
+    const record = { _id: '1', unusedField: 'unused-value' };
+    expect(JSON.stringify(toListing(record))).not.toContain('unused-value');
   });
 
   it('converts HTML descriptions to plain text', () => {

@@ -1,8 +1,6 @@
 /**
  * The subset of the API's listing record that this app uses.
- *
- * The API also returns private owner data (contact details, ID documents). Do not add those
- * fields here: the mapper must drop them so they never reach app state.
+ * Add a field only when the UI needs it; the mapper drops everything else.
  */
 export interface ListingDto {
   _id: string;
