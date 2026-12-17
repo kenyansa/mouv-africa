@@ -1,42 +1,41 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
-import { useAuth } from '../auth.hooks';
-import { Input } from '../../../components/ui/Input';
-import { Button } from '../../../components/ui/Button';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { AuthError } from '../api/firebase-auth';
+import { useAuth } from '../hooks/useAuth';
 
-interface LoginFormProps {
-  onSuccess: () => void;
-}
-
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm() {
   const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setError('');
+    setError(null);
     setSubmitting(true);
     try {
       await signIn(email, password);
-      onSuccess();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in');
+    } catch (cause) {
+      setError(
+        cause instanceof AuthError ? cause.message : 'Something went wrong. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full">
-      <p className="text-xs font-bold uppercase tracking-wider text-[#cf6a4c]">Welcome back</p>
-      <h2 className="display mt-2 text-4xl text-[#193f32]">Sign in to mouv.</h2>
+    <form onSubmit={handleSubmit}>
+      <p className="text-xs font-bold tracking-wider text-accent uppercase">Welcome back</p>
+      <h1 className="mt-2 font-display text-4xl text-brand">Sign in to mouv.</h1>
 
       <Input
         label="Email"
         type="email"
+        autoComplete="email"
         required
         value={email}
         onChange={(event) => setEmail(event.target.value)}
@@ -45,13 +44,18 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       <Input
         label="Password"
         type="password"
+        autoComplete="current-password"
         required
         value={password}
         onChange={(event) => setPassword(event.target.value)}
         containerClassName="mt-4"
       />
 
-      {error && <p className="mt-3 text-sm text-[#b9563a]">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-accent-dark">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" className="mt-6 w-full" loading={submitting}>
         Continue

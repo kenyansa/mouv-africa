@@ -8,21 +8,23 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: 'bg-[#193f32] text-white hover:bg-[#122e24]',
-  secondary: 'bg-[#cf6a4c] text-white hover:bg-[#b9563a]',
-  ghost: 'border border-[#dfe5dc] text-[#193f32] hover:border-[#193f32]',
+  primary: 'bg-brand text-white enabled:hover:bg-brand-dark',
+  secondary: 'bg-accent text-white enabled:hover:bg-accent-dark',
+  ghost: 'border border-line text-brand enabled:hover:border-brand',
 };
 
 export function Button({
   variant = 'primary',
-  loading,
-  disabled,
+  type = 'button',
+  loading = false,
+  disabled = false,
   className = '',
   children,
   ...rest
 }: ButtonProps) {
   return (
     <button
+      type={type}
       disabled={disabled || loading}
       className={`rounded-xl px-5 py-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}

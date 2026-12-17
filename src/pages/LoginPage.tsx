@@ -1,14 +1,21 @@
-import { useNavigate } from 'react-router-dom';
-import { LoginForm } from '../features/auth/components/LoginForm';
+import { Navigate, useLocation } from 'react-router-dom';
+import { ROUTES } from '@/config/routes';
+import { LoginForm, useAuth } from '@/features/auth';
 
 export function LoginPage() {
-  const navigate = useNavigate();
+  const { user } = useAuth();
+  const location = useLocation();
+  const { from = ROUTES.home } = (location.state ?? {}) as { from?: string };
+
+  // Also runs right after a successful sign-in, returning the user to where they were.
+  if (user) return <Navigate to={from} replace />;
 
   return (
-    <div className="grid min-h-screen place-items-center bg-[#f7f8f5] px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-[0_18px_50px_rgba(35,58,42,.08)]">
-        <LoginForm onSuccess={() => navigate('/')} />
+    <main className="grid min-h-screen place-items-center px-4">
+      <title>Sign in | Mouv Africa</title>
+      <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-card">
+        <LoginForm />
       </div>
-    </div>
+    </main>
   );
 }
