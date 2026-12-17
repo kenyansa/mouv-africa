@@ -1,7 +1,7 @@
 import { getStoredSession, setStoredSession } from './token';
 import type { AuthPayload, Listing, ListingsPayload, RawListing } from './types';
 
-const API_BASE = import.meta.env.PROD ? '/api/core' : import.meta.env.VITE_CORE_URL || '/api/core';
+const API_BASE = import.meta.env.VITE_CORE_URL || 'https://app.mconnect.africa/core';
 const API_KEY = import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDJOxxdZLjMIzPhJPIhGtM6BQE0TQ53ZA0';
 
 const AUTH_REFRESH_BUFFER_MS = 60_000;
